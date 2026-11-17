@@ -74,7 +74,7 @@ describe('buildMime', () => {
 
 describe('parseRecipients', () => {
   it('splits a comma list, trims, drops blanks and duplicates', () => {
-    expect(parseRecipients(' neo@cloudflare.com, neoray12@hotmail.com ,,neo@cloudflare.com')).toEqual(['neo@cloudflare.com', 'neoray12@hotmail.com']);
+    expect(parseRecipients(' neo@cloudflare.com, neokung1225@outlook.com ,,neo@cloudflare.com')).toEqual(['neo@cloudflare.com', 'neokung1225@outlook.com']);
     expect(parseRecipients('')).toEqual([]);
     expect(parseRecipients(undefined)).toEqual([]);
   });

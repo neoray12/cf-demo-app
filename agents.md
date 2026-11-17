@@ -311,14 +311,14 @@
 - **執行身分**：一律用送出者的 MCP token（`session_id`）；OAuth callback 另存 refresh token `mcp-refresh:{session}:{server}`（14 天，`storeMcpTokens`），`getFreshAccessToken` 過期自動續期；斷開連線會一併刪除。原本 access token 過期時 refresh token 會跟著 KV TTL 消失
 - **資料**：D1 `approvals`（migration `0003_approvals.sql`），狀態 pending → approved / rejected / expired / failed；approved → executing / failed；executing → done / failed（`transition` 用 `WHERE status IN (...)` 防止重複決定）。`events_json` 是卡片 / 審批頁的時間軸，Workflow 也會寫入
 - **本地**：`.dev.vars` 加 `APPROVAL_SECRET`、`APPROVAL_WORKER_URL=http://localhost:8790`；Worker 從 repo 根目錄跑 `npx wrangler dev -c workers/approval-workflow/wrangler.dev.toml --persist-to .wrangler/state --port 8790`（共用 App 的本地 D1；`workers/approval-workflow/.dev.vars` 放同一個 `APPROVAL_SECRET`）。本地不寄信，審批連結與回信地址印在 Worker log（`approval.link` 的 `link` / `replyTo`）。本地模擬回信：`curl -X POST 'http://localhost:8790/cdn-cgi/local/email' --url-query 'from=neo@cloudflare.com' --url-query 'to=<replyTo>' --data-binary @reply.eml`（`wrangler.dev.toml` 的 `APPROVER_EMAIL` 只有 neo@cloudflare.com；確認信內容印在 `approval.reply_confirmation`）。Next 的 3000 埠被占用時，Worker 加 `--var APP_URL:http://localhost:3100` 並 `npx next dev -p 3100`
-- **部署狀態（2026-10-26）**：正式 D1 已套 0003；App 與 Worker 都設了同一個 `APPROVAL_SECRET`（`wrangler secret put`）；Worker 已部署到 `https://cf-approval-workflow.neo-cloudflare.workers.dev`（`npx wrangler deploy -c workers/approval-workflow/wrangler.toml`，不走 CI）。審批信寄給 `APPROVER_EMAIL`（逗號分隔，必須也在 `[[send_email]] allowed_destination_addresses`）：neo@cloudflare.com、neoray12@hotmail.com
+- **部署狀態（2026-10-26）**：正式 D1 已套 0003；App 與 Worker 都設了同一個 `APPROVAL_SECRET`（`wrangler secret put`）；Worker 已部署到 `https://cf-approval-workflow.neo-cloudflare.workers.dev`（`npx wrangler deploy -c workers/approval-workflow/wrangler.toml`，不走 CI）。審批信寄給 `APPROVER_EMAIL`（逗號分隔，必須也在 `[[send_email]] allowed_destination_addresses`）：neo@cloudflare.com、neokung1225@outlook.com
 - **寄信**：用 Cloudflare **Email Sending**，寄件人 `approvals@mail.neokung.work`。`mail.neokung.work` 要在 Dashboard「Compute > Email Service > Email Sending > Onboard Domain」onboard（文件只有 Dashboard 流程；只會在子網域加 DNS 紀錄）。收信（Email Routing）在 apex `neokung.work`：Email Routing 以 zone 為單位，子網域只能在 apex 啟用後再加，所以沒有「只開子網域」的做法（2026-10-27 決定）。原本 apex 的 MX `ms15033002.msv1.invalid` 是 Microsoft 365 / Entra 網域驗證的一次性紀錄（Microsoft 文件：驗證完成後即可刪除），啟用前已刪除；TXT `MS=ms15033002` **保留**。不要碰 `neokung.net`（Azure AD 帳號網域）。寄信失敗不會讓 Workflow 失敗，時間軸會記「寄信失敗：…」（`sendMail` 逐一寄、各自記錄）
 - **收信（回信核准）設定**（2026-10-27）：
   1. 刪除 apex 的 Microsoft 佔位 MX（`ms15033002.msv1.invalid`，Email Routing 不允許非 Cloudflare 的 MX，API 回 `2008 Non-Cloudflare MX records exist`）；保留 TXT `MS=ms15033002`
   2. 啟用 Email Routing：`POST /zones/{zone}/email/routing/dns`（body `{}`；帶 `name` 是給子網域用的），會加 3 筆 Cloudflare MX、SPF、DKIM `cf2024-1._domainkey`
   3. 開啟 **Subaddressing**（否則 `approvals+…@` 不會路由到 `approvals@` 的規則）
   4. 部署 Worker：`npx wrangler deploy -c workers/approval-workflow/wrangler.toml`（`addresses = ["approvals@neokung.work"]` 會建立 Email Routing 規則；`[vars] REPLY_DOMAIN = "neokung.work"`）
-  5. 上線後實測：觸發一個高風險範例，用 neo@cloudflare.com 或 neoray12@hotmail.com 直接回覆「核准」，確認時間軸出現「主管（Email 回信：…） 已核准」並收到確認信
+  5. 上線後實測：觸發一個高風險範例，用 neo@cloudflare.com 或 neokung1225@outlook.com 直接回覆「核准」，確認時間軸出現「主管（Email 回信：…） 已核准」並收到確認信
 
 | 檔案 | 說明 |
 |------|------|

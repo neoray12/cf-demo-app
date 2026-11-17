@@ -38,13 +38,13 @@ database_id = "82dfa424-a91f-4794-9991-a5f2daf83172"
 # the subdomain gets DNS records, the apex (neokung.work) is untouched.
 [[send_email]]
 name = "APPROVAL_EMAIL"
-allowed_destination_addresses = ["neo@cloudflare.com", "neoray12@hotmail.com"]
+allowed_destination_addresses = ["neo@cloudflare.com", "neokung1225@outlook.com"]
 
 [vars]
 APP_URL = "https://demo.neokung.work"
 MAIL_FROM = "approvals@mail.neokung.work"
 # Comma-separated; every address must be in allowed_destination_addresses above.
-APPROVER_EMAIL = "neo@cloudflare.com, neoray12@hotmail.com"
+APPROVER_EMAIL = "neo@cloudflare.com, neokung1225@outlook.com"
 # Domain of the signed reply-to sub-address (must match `addresses` above).
 REPLY_DOMAIN = "neokung.work"
 

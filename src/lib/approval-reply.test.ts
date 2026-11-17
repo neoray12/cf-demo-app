@@ -45,10 +45,10 @@ describe('replyAddress / parseReplyAddress', () => {
 });
 
 describe('isApprover', () => {
-  const list = 'neo@cloudflare.com, neoray12@hotmail.com';
+  const list = 'neo@cloudflare.com, neokung1225@outlook.com';
   it('matches ignoring case and a display name', () => {
     expect(isApprover('Neo@Cloudflare.com', list)).toBe(true);
-    expect(isApprover('Neo Kung <NEORAY12@hotmail.com>', list)).toBe(true);
+    expect(isApprover('Neo Kung <NEOKUNG1225@outlook.com>', list)).toBe(true);
   });
   it('rejects anyone else and an empty list', () => {
     expect(isApprover('attacker@example.com', list)).toBe(false);
@@ -130,7 +130,7 @@ describe('replySubject', () => {
 });
 
 describe('handleReply', () => {
-  const APPROVERS = 'neo@cloudflare.com, neoray12@hotmail.com';
+  const APPROVERS = 'neo@cloudflare.com, neokung1225@outlook.com';
 
   /** In-memory approval + recorded side effects; decide() has the same first-wins guard as D1. */
   function setup(opts: { status?: ApprovalStatus; risk?: Risk; text?: string; exists?: boolean; workflowId?: string | null; resumeFails?: boolean } = {}) {
@@ -188,7 +188,7 @@ describe('handleReply', () => {
 
   it('rejects', async () => {
     const { state, deps } = setup({ text: '不核准，金額不對' });
-    const r = await handleReply({ from: 'neoray12@hotmail.com', to: await replyAddress(SECRET, ID) }, deps);
+    const r = await handleReply({ from: 'neokung1225@outlook.com', to: await replyAddress(SECRET, ID) }, deps);
     expect(r.outcome).toBe('rejected');
     expect(state.status).toBe('rejected');
     expect(state.resumed[0]!.decision).toBe('reject');
@@ -265,7 +265,7 @@ describe('handleReply', () => {
     const { state, deps } = setup();
     const to = await replyAddress(SECRET, ID);
     await handleReply({ from: 'neo@cloudflare.com', to }, deps);
-    const again = await handleReply({ from: 'neoray12@hotmail.com', to }, deps);
+    const again = await handleReply({ from: 'neokung1225@outlook.com', to }, deps);
     expect(again.outcome).toBe('not-pending');
     expect(again.reply).toContain('已核准');
     expect(state.resumed).toHaveLength(1);
