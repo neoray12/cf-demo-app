@@ -6,3 +6,21 @@ dist
 .claude/
 .next/
 .open-next/
+
+# --- baseline ignores ---
+node_modules/
+.wrangler/
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.claude/settings.local.json
+.claude/worktrees/
+*.har
+*.pem
+*.key
